@@ -37,14 +37,14 @@ test('one-time first tasks are cards; recurring ones are scheduled jobs; waiting
     for (const id of ['kelly', 'oscar']) assert.equal(p.agents.find((a) => a.id === id)?.firstTask, undefined, `${n}/${id}`);
     const jobs = p.starterMissions || [];
     const oscar = jobs.find((j) => j.agentId === 'oscar');
-    assert.deepEqual([oscar?.title, oscar?.schedule], ['Weekly money summary', 'mon 09:00'], n);
+    assert.deepEqual([oscar?.title, oscar?.schedule], ['Resumo financeiro semanal', 'mon 09:00'], n);
     for (const j of jobs) assert.ok(parseStarterSchedule(j.schedule, p.officeHours), `${n}: ${j.title}`);
   }
   const ryan = (n) => (pack(n).starterMissions || []).find((j) => j.agentId === 'ryan');
   assert.equal(ryan('restaurant-food').schedule, '09:00 on office days');
-  assert.match(ryan('restaurant-food').focus, /If nothing has come in about what is on, ask the owner through Michael\./);
+  assert.match(ryan('restaurant-food').focus, /Se ainda não tiver chegado nada sobre o que vai ter, pergunte ao dono por meio de Michael\./);
   assert.equal(ryan('retail-shop').schedule, 'mon 09:00');
-  assert.match(ryan('pro-services').focus, /^On the first Monday of the month, draft the note to past clients[\s\S]*On other Mondays, stop without messaging anyone\.$/);
+  assert.match(ryan('pro-services').focus, /^Na primeira segunda do mês, redija o recado para clientes antigos[\s\S]*Nas outras segundas, pare sem mandar mensagem para ninguém\.$/);
 });
 
 test('the card and Michael\'s request name the hire, once per agent id', () => {
@@ -54,9 +54,9 @@ test('the card and Michael\'s request name the hire, once per agent id', () => {
   const first = firstTaskCard(pam, { agentId: 'pam-2', name: 'Erin' }, { name: 'Sunrise Bakery' }, now);
   assert.equal(first.card.id, firstTaskCardId('pam-2'));
   assert.equal(first.card.id, 'first-pam-2');
-  assert.deepEqual([first.card.title, first.card.status, first.card.createdAt], ['Clear the inbox backlog', 'todo', now.toISOString()]);
+  assert.deepEqual([first.card.title, first.card.status, first.card.createdAt], ['Zerar o acúmulo da caixa de entrada', 'todo', now.toISOString()]);
   assert.equal(first.card.description, pam.firstTask.ask);
-  assert.match(first.body, /^Erin \(Executive Admin\) just joined the team\. Their first task is on the card "Clear the inbox backlog":/);
+  assert.match(first.body, /^Erin \(Administração Executiva\) just joined the team\. Their first task is on the card "Zerar o acúmulo da caixa de entrada":/);
   assert.match(first.body, /Hand it to Erin \(id pam-2\), then reply done to this request\. The card stays yours until the work is done\.$/);
   assert.doesNotMatch(first.body, /[–—]| - /);
   const filled = firstTaskCard({ id: 'x', role: 'Admin', firstTask: { title: 'Files at {Business}', ask: 'List the files at {Business}, {City}.' } }, { agentId: 'x' }, { name: 'Taco Shop', city: 'Austin' }, now);

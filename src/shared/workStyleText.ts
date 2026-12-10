@@ -32,7 +32,7 @@ export interface WorkStyleContext {
 }
 
 /** A heading, or one of the owner's labels, that starts the next section. */
-const SECTION_START = /^(#{1,6}\s|(the job|how the work is done|how to work|asks (?:you|the owner) first|needs the owner'?s approval)(:|\s*$))/i;
+const SECTION_START = /^(#{1,6}\s|(the job|how the work is done|how to work|asks (?:you|the owner) first|needs the owner'?s approval|o trabalho|como o trabalho é feito|como trabalhar|pergunta (?:a você|ao dono) primeiro|precisa da aprovação d[ao] (?:dono|direção))(:|\s*$))/i;
 /** A real First task section start: a heading ("### First task"), the words
  *  alone on their line (older packs wrote "First task" with no marks), or the
  *  owner's label with its colon ("First task: ..."). A duty sentence that only
@@ -414,7 +414,11 @@ const HEADING_LABEL: Record<string, string> = {
   'the job': 'The job:',
   'how to work': 'How the work is done:',
   "needs the owner's approval": 'Asks the owner first:',
-  'needs the owners approval': 'Asks the owner first:'
+  'needs the owners approval': 'Asks the owner first:',
+  'o trabalho': 'O trabalho:',
+  'como trabalhar': 'Como o trabalho é feito:',
+  'precisa da aprovação do dono': 'Pergunta ao dono primeiro:',
+  'precisa da aprovação da direção': 'Pergunta ao dono primeiro:'
 };
 
 /** How the plain description names the team member: their role, never their
@@ -422,6 +426,8 @@ const HEADING_LABEL: Record<string, string> = {
 export function roleLabel(title?: string): string {
   return title?.trim() || 'This role';
 }
+
+const OPENING_LINE = /^(?:the owner set this work style|o dono definiu este estilo de trabalho|a direção definiu este estilo de trabalho)/i;
 
 /** A plain description without the model: the opening line addressed to the
  *  agent dropped, headings turned into labels, markdown removed. `label` is
@@ -431,7 +437,7 @@ export function plainFallback(instructions: string, label?: string): string {
   const out: string[] = [];
   for (const raw of lines) {
     const line = raw.trim();
-    if (/^the owner set this work style/i.test(line)) continue;
+    if (OPENING_LINE.test(line)) continue;
     const h = line.match(/^#{1,6}\s*(.+?)\s*$/);
     if (h) {
       const label = ownValue(HEADING_LABEL, h[1].toLowerCase()) ?? `${h[1].replace(/[:.]+$/, '')}:`;
@@ -493,7 +499,10 @@ export function thirdPerson(text: string, label: string): string {
 const LABEL_HEADING: Array<[RegExp, string]> = [
   [/^the job:\s*/i, '### The job'],
   [/^how the work is done:\s*/i, '### How to work'],
-  [/^asks (?:you|the owner) first:\s*/i, "### Needs the owner's approval"]
+  [/^asks (?:you|the owner) first:\s*/i, "### Needs the owner's approval"],
+  [/^o trabalho:\s*/i, '### O trabalho'],
+  [/^como o trabalho é feito:\s*/i, '### Como trabalhar'],
+  [/^pergunta (?:a você|ao dono) primeiro:\s*/i, '### Precisa da aprovação do dono']
 ];
 
 /** Instructions without the model: the opening line, the owner's labels turned
@@ -522,7 +531,7 @@ export interface PlainPart {
 }
 
 /** The labels the plain words use (toPlainPrompt, plainFallback). */
-const KNOWN_PART = /^(the job|how the work is done|asks (?:you|the owner) first)\s*[:：]\s*(.*)$/i;
+const KNOWN_PART = /^(the job|how the work is done|asks (?:you|the owner) first|o trabalho|como o trabalho é feito|pergunta (?:a você|ao dono) primeiro)\s*[:：]\s*(.*)$/i;
 /** Any short label alone on its line ("Refunds:"); it starts with a letter, so
  *  "9:00" never counts, and a colon before "//" is a link, not a label. */
 const LONE_PART = /^(\p{L}[^:：/\n]{0,39})[:：]$/u;
@@ -667,7 +676,7 @@ export interface LineChanges {
 
 export function lineChanges(before: string, after: string): LineChanges {
   const lines = (t: string): string[] => t.split(/\n+/).map((l) => l.trim())
-    .filter((l) => l && !/^#{1,6}\s/.test(l) && !/^The owner set this work style/i.test(l));
+    .filter((l) => l && !/^#{1,6}\s/.test(l) && !OPENING_LINE.test(l));
   const a = lines(before);
   const b = lines(after);
   const inB = new Set(b);

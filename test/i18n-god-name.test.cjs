@@ -17,7 +17,7 @@ const path = require('node:path');
 const root = path.join(__dirname, '..');
 const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
 const locale = (l) => JSON.parse(read(`src/renderer/src/i18n/locales/${l}.json`));
-const LOCALES = ['en'];
+const LOCALES = ['en', 'pt-BR'];
 
 function flatten(obj, pre = '', out = {}) {
   for (const [k, v] of Object.entries(obj)) {
@@ -74,12 +74,31 @@ test('every per-agent string has a call site that actually passes a name', () =>
   }
 });
 
+test('en and pt-BR carry exactly the same keys', () => {
+  const en = Object.keys(flatten(locale('en'))).sort();
+  const ptBR = Object.keys(flatten(locale('pt-BR'))).sort();
+  assert.deepEqual(ptBR, en);
+});
+
+test('every {{placeholder}} in en has the same placeholders in pt-BR', () => {
+  const en = flatten(locale('en'));
+  const ptBR = flatten(locale('pt-BR'));
+  const vars = (v) => [...new Set((text(v).match(/\{\{(\w+)\}\}/g) || []))].sort();
+  const drift = Object.keys(en)
+    .filter((k) => JSON.stringify(vars(en[k])) !== JSON.stringify(vars(ptBR[k])))
+    .map((k) => `${k}: en=${vars(en[k])} pt-BR=${vars(ptBR[k])}`);
+  assert.deepEqual(drift, [], `placeholder drift:\n  ${drift.join('\n  ')}`);
+});
+
 // --- the language default ---------------------------------------------------
 
-test('the app starts in English, never the OS locale', () => {
+test('with nothing saved the app starts in pt-BR, never the OS locale', () => {
   const src = read('src/renderer/src/i18n/index.ts');
-  assert.doesNotMatch(src, /navigator/, 'the OS locale is read again');
-  assert.match(src, /lng: 'en',/, 'the app does not start in English');
+  const fn = src.slice(src.indexOf('function detectLanguage'));
+  const body = fn.slice(0, fn.indexOf('\n}'));
+  assert.doesNotMatch(body, /navigator/, 'detectLanguage reads the OS locale again');
+  assert.match(body, /return 'pt-BR';/, 'detectLanguage does not default to pt-BR');
+  assert.match(src, /lng:\s*initialLanguage,/, 'i18n.init does not use detectLanguage()');
 });
 
 test('godName reaches i18next as a default variable, so no call site must pass it', () => {

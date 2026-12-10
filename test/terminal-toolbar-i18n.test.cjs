@@ -29,7 +29,7 @@ test('the shortcut names the key this OS uses', () => {
   for (const k of ['zoomOut', 'zoomIn', 'zoomReset']) {
     assert.match(view, new RegExp(`t\\('workTab\\.${k}', \\{ mod \\}\\)`), `${k} gets the modifier`);
   }
-  for (const locale of ['en']) {
+  for (const locale of ['en', 'pt-BR']) {
     const w = JSON.parse(read(`src/renderer/src/i18n/locales/${locale}.json`)).workTab;
     for (const k of ['zoomOut', 'zoomIn', 'zoomReset']) assert.match(w[k], /\{\{mod\}\}/, `${locale} workTab.${k} shows the key`);
     for (const k of ['zoomOutLabel', 'zoomInLabel', 'zoomResetLabel']) assert.ok(w[k], `${locale} workTab.${k}`);

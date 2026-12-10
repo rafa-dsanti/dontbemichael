@@ -154,18 +154,18 @@ test('renaming the job title never clears an overlap (owner, 2026-09-27)', () =>
 test('Creed\'s own job fits the business he is hired into', () => {
   // Value: protects=hiring Creed as Quality Control never brings another trade's duties; fails_when=a business without its own Creed card borrows the restaurant's food safety job; why_new=owner 2026-10-03: a SaaS hire showed food safety checks; seam=none
   const expect = {
-    'saas-consulting': /release checklist/,
-    'home-services': /completion checklist/,
-    'pro-services': /review checklist/,
-    'retail-shop': /reason for every return/,
-    'restaurant-food': /food safety/
+    'saas-consulting': /lista de verificação/,
+    'home-services': /checklist de conclusão/,
+    'pro-services': /lista de revisão/,
+    'retail-shop': /motivo de cada devolução/,
+    'restaurant-food': /segurança alimentar/
   };
   for (const [type, duty] of Object.entries(expect)) {
     const job = H.ownJob('creed', [], H.cardJobs(packs, core, type, business));
     assert.equal(job.sourceCard, `${type}/creed`, `${type} has its own Creed card`);
-    assert.equal(job.title, 'Quality Control');
+    assert.equal(job.title, 'Controle de Qualidade');
     assert.match(job.routing, duty, type);
-    if (type !== 'restaurant-food') assert.doesNotMatch(`${job.routing} ${job.workStyle} ${job.summary}`, /food|kitchen|temperature|inspector/i, type);
+    if (type !== 'restaurant-food') assert.doesNotMatch(`${job.routing} ${job.workStyle} ${job.summary}`, /alimento|cozinha|temperatura|geladeira/i, type);
   }
 });
 
@@ -191,10 +191,10 @@ test('every character\'s own job comes from the business they are hired into', (
 
 test('"Write a new job" keeps the picked character\'s role and folder, for the owner to change', () => {
   // Value: protects=picking Creed and writing a new job starts at Quality Control, not a blank title; fails_when=the new job path clears the title, or a family member (Erin, Jim) gets a different role than their family's cards; why_new=owner 2026-10-03; seam=source pin for the wizard
-  assert.deepEqual(H.newJobStart('creed'), { title: 'Quality Control', folder: 'Quality' });
-  assert.deepEqual(H.newJobStart('erin'), { title: 'Executive Admin', folder: 'Admin' });
-  assert.deepEqual(H.newJobStart('jim'), { title: 'Sales Director', folder: 'Sales' });
-  assert.deepEqual(H.newJobStart('darryl'), { title: 'Inventory & Shipping', folder: 'Inventory' });
+  assert.deepEqual(H.newJobStart('creed'), { title: 'Controle de Qualidade', folder: 'Quality' });
+  assert.deepEqual(H.newJobStart('erin'), { title: 'Administração Executiva', folder: 'Admin' });
+  assert.deepEqual(H.newJobStart('jim'), { title: 'Diretoria de Vendas', folder: 'Sales' });
+  assert.deepEqual(H.newJobStart('darryl'), { title: 'Estoque e Envios', folder: 'Inventory' });
   assert.deepEqual(H.newJobStart('michael'), { title: '' }, 'no job family, nothing to carry');
   // The same title every pack card for that character uses.
   for (const p of all) for (const a of p.agents) assert.equal(H.newJobStart(a.character).title, a.role, `${p.businessType}/${a.id}`);
@@ -207,7 +207,7 @@ test('SaaS Quality Control tests releases and leaves bugs to the IT Engineer', (
   // Value: protects=hiring Creed in a SaaS office is not always flagged as overlapping the IT Engineer; fails_when=the card claims the bug list, bug reports or fix checks again; why_new=the real overlap check flagged Nick until the card was narrowed (2026-10-03); seam=none
   const saas = all.find((p) => p.businessType === 'saas-consulting');
   const creed = saas.agents.find((a) => a.id === 'creed');
-  assert.match(creed.routing, /Not for bug reports, fixes or the bug list; that goes to IT Engineer\./);
+  assert.match(creed.routing, /Não é para relatos de erro, correções ou lista de falhas; isso vai para Engenharia de TI\./);
   assert.doesNotMatch(`${creed.routing} ${creed.workStyle}`, /keep the open bug list|really fixed|before you mark it fixed/i);
   assert.deepEqual(H.overlapsByRules({ name: 'Creed', title: creed.role, routing: creed.routing, workStyle: creed.workStyle }, saas.agents.filter((a) => a.id !== 'creed').map((a) => ({ name: a.id, title: a.role, routing: a.routing, workStyle: a.workStyle }))), []);
 });

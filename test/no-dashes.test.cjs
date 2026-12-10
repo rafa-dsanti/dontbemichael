@@ -59,7 +59,7 @@ test('no shipped Office Pack puts a dash in anything the owner reads', () => {
   }
 });
 
-for (const locale of ['en']) {
+for (const locale of ['en', 'pt-BR']) {
   test(`no UI string in the whole app has a dash (${locale})`, () => {
     const d = JSON.parse(fs.readFileSync(path.join(root, `src/renderer/src/i18n/locales/${locale}.json`), 'utf8'));
     let checked = 0;
