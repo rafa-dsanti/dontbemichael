@@ -52,15 +52,15 @@ export function parseRoleLine(description: string | undefined): RoleLine {
   let sendFor: string[] = [];
   let notFor = '';
   for (const s of sentences(body)) {
-    const send = /^Send here for (.+?)\.?$/i.exec(s);
+    const send = /^(?:Send here for|Envie para cá(?: pedidos como)?|Encaminhe para cá(?: pedidos como)?) (.+?)\.?$/i.exec(s);
     if (send) {
       sendFor = send[1]
-        .split(/,\s*|\s+or\s+|\s+and\s+/)
+        .split(/,\s*|\s+(?:or|and|ou|e)\s+/)
         .map((p) => p.replace(/^["“]|["”]$/g, '').trim())
         .filter(Boolean);
       continue;
     }
-    if (/^Not for\b/i.test(s)) { notFor = s; continue; }
+    if (/^(?:Not for|Não é para|Não cuida de)\b/i.test(s)) { notFor = s; continue; }
     kept.push(s);
   }
   return { title, summary: capital(kept.join(' ')), sendFor, notFor };
@@ -70,5 +70,5 @@ export function parseRoleLine(description: string | undefined): RoleLine {
  *  your role at ..."); its first line only says who it's for, so the Profile
  *  drops it and shows the rest. */
 export function workStyleBody(goal: string | undefined): string {
-  return (goal ?? '').replace(/^The owner set this work style for your role[^\n]*\n+/, '').trim();
+  return (goal ?? '').replace(/^(?:The owner set this work style for your role|O dono definiu este estilo de trabalho para o seu cargo|A direção definiu este estilo de trabalho para sua função)[^\n]*\n+/, '').trim();
 }

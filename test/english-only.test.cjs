@@ -23,20 +23,19 @@ function sourceFiles(dir) {
   return out;
 }
 
-test('en.json is the only locale', () => {
-  // Value: protects=the English only decision; fails_when=another locale file is added back; why_new=owner 2026-11-11; seam=none; no_claim=the strings themselves (no-dashes, i18n-keys-exist)
-  assert.deepEqual(fs.readdirSync(path.join(root, 'src/renderer/src/i18n/locales')), ['en.json']);
+test('en.json and pt-BR.json are the shipped locales', () => {
+  assert.deepEqual(fs.readdirSync(path.join(root, 'src/renderer/src/i18n/locales')).sort(), ['en.json', 'pt-BR.json']);
 });
 
-test('i18n loads English only and reads no saved language', () => {
-  // Value: protects=a language an older build saved is ignored, so English always shows; fails_when=i18n registers another resource or reads cth.language again; why_new=owner 2026-11-11; seam=source pin
-  // Comments removed: the header explains what happens to a saved language.
+test('i18n loads pt-BR and English, defaults to pt-BR, and reads no OS locale', () => {
   const src = read('src/renderer/src/i18n/index.ts').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
-  assert.match(src, /resources: \{ en: \{ translation: en \} \},/);
-  assert.match(src, /lng: 'en',/);
-  assert.match(src, /supportedLngs: \['en'\],/);
-  assert.doesNotMatch(src, /localStorage|cth\.language|navigator/);
-  assert.doesNotMatch(src, /export (const LANGUAGES|function setLanguage|function isRtlLanguage|function directionFor)/);
+  assert.match(src, /resources:\s*\{\s*'pt-BR':\s*\{\s*translation:\s*ptBR\s*\},\s*en:\s*\{\s*translation:\s*en\s*\}\s*\},/);
+  assert.match(src, /lng:\s*initialLanguage,/);
+  assert.match(src, /supportedLngs:\s*\['pt-BR',\s*'en'\],/);
+  assert.doesNotMatch(src, /navigator/);
+  assert.match(src, /export const LANGUAGES/);
+  assert.match(src, /export function setLanguage/);
+  assert.doesNotMatch(src, /export function (isRtlLanguage|directionFor)/);
 });
 
 test('no right to left or Arabic terminal path is left in the app', () => {

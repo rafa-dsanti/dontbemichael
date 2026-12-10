@@ -19,16 +19,16 @@ const ctx = { name: 'Erin', title: 'Executive Admin', business: { name: 'Taco Sh
 
 test('the quick plain rewrite drops the agent-facing opening and markdown', () => {
   const plain = W.plainFallback(pam);
-  assert.doesNotMatch(plain, /The owner set this work style|###|\{Business\}/);
-  assert.match(plain, /^The job:/m);
-  assert.match(plain, /^How the work is done:/m);
-  assert.match(plain, /^Asks the owner first:/m);
+  assert.doesNotMatch(plain, /O dono definiu este estilo de trabalho|###|\{Business\}/);
+  assert.match(plain, /^O trabalho:/m);
+  assert.match(plain, /^Como o trabalho é feito:/m);
+  assert.match(plain, /^Pergunta ao dono primeiro:/m);
 });
 
 test('the quick instructions rewrite restores the house opening and headings', () => {
   const back = W.instructionsFallback(W.plainFallback(pam), ctx);
   assert.match(back, /^The owner set this work style for your role at Taco Shop, Austin\./);
-  for (const h of ['### The job', '### How to work', "### Needs the owner's approval"]) assert.ok(back.includes(h), h);
+  for (const h of ['### O trabalho', '### Como trabalhar', '### Precisa da aprovação do dono']) assert.ok(back.includes(h), h);
 });
 
 test('the instructions prompt carries the house prompting rules and the previous wording', () => {

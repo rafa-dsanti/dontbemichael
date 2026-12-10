@@ -286,10 +286,13 @@ test('Settings, General hides Explain things simply; the Arabic terminal switch 
   assert.doesNotMatch(modal, /arabicTerminal/);
 });
 
-test('Settings, General has no Language section: the app is English only (owner, 2026-11-11)', () => {
+test('Settings, General exposes the Language selector without SHOW_LANGUAGE_PICKER', () => {
   assert.equal(loadTs('src/shared/buildFeatures.ts').SHOW_LANGUAGE_PICKER, undefined);
   const modal = read('src/renderer/src/components/SettingsModal.tsx');
-  assert.doesNotMatch(modal, /SHOW_LANGUAGE_PICKER|setLanguage|settings\.general\.language/);
+  assert.doesNotMatch(modal, /SHOW_LANGUAGE_PICKER/);
+  assert.match(modal, /LANGUAGES\.map/);
+  assert.match(modal, /setLanguage\(e\.target\.value\)/);
+  assert.match(modal, /settings\.general\.language/);
 });
 
 test('the Danger zone is a loud red card with a filled reset button (owner, 2026-10-02)', () => {

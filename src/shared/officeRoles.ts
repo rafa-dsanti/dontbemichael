@@ -12,17 +12,17 @@
  */
 
 export const OFFICE_ROLES = {
-  oscar: { role: 'Finance', folder: 'Finance' },
-  dwight: { role: 'Sales Director', folder: 'Sales' },
-  kelly: { role: 'Customer Support', folder: 'Support' },
-  pam: { role: 'Executive Admin', folder: 'Admin' },
+  oscar: { role: 'Finanças', folder: 'Finance' },
+  dwight: { role: 'Diretoria de Vendas', folder: 'Sales' },
+  kelly: { role: 'Atendimento ao Cliente', folder: 'Support' },
+  pam: { role: 'Administração Executiva', folder: 'Admin' },
   ryan: { role: 'Marketing', folder: 'Marketing' },
-  sadiq: { role: 'IT Security', folder: 'Security' },
-  toby: { role: 'HR Manager', folder: 'HR' },
-  nick: { role: 'IT Engineer', folder: 'IT' },
-  creed: { role: 'Quality Control', folder: 'Quality' },
-  meredith: { role: 'Supply Chain', folder: 'Supply Chain' },
-  darryl: { role: 'Inventory & Shipping', folder: 'Inventory' }
+  sadiq: { role: 'Segurança de TI', folder: 'Security' },
+  toby: { role: 'Gerente de RH', folder: 'HR' },
+  nick: { role: 'Engenharia de TI', folder: 'IT' },
+  creed: { role: 'Controle de Qualidade', folder: 'Quality' },
+  meredith: { role: 'Cadeia de Suprimentos', folder: 'Supply Chain' },
+  darryl: { role: 'Estoque e Envios', folder: 'Inventory' }
 } as const;
 
 /** The departments the studio seats people in; `team` is the general pod. */
@@ -32,16 +32,16 @@ export type OfficeDepartment = 'front-desk' | 'support' | 'sales' | 'finance' | 
 export interface DepartmentSource { id: string; character?: string; description?: string; sourceCard?: string }
 
 const KEYWORDS: [RegExp, OfficeDepartment][] = [
-  [/\b(sales|business development|account exec)/i, 'sales'],
-  [/\b(admin|assistant|front desk|reception|executive|office coordinator)/i, 'front-desk'],
-  [/\b(support|customer|service|success|help ?desk)/i, 'support'],
-  [/\b(financ|accountan|accounting|bookkeep|billing|payroll|cfo|controller)/i, 'finance'],
-  [/\b(market|social|content|brand|seo|community)/i, 'marketing'],
-  [/\b(hr\b|human resources|people|recruit|talent)/i, 'people'],
-  // "IT" only in capitals: the word "it" in a role line is not a department.
-  [/\bIT\b/, 'it'],
-  [/\b(engineer|security|developer|devops|systems)/i, 'it'],
-  [/\b(supply|inventory|shipping|logistic|quality|warehouse|procure|purchas)/i, 'operations']
+  [/\b(sales|business development|account exec|vendas|comercial)/i, 'sales'],
+  [/\b(admin|administra|assistant|assistente|front desk|reception|recep|executive|executiv|office coordinator)/i, 'front-desk'],
+  [/\b(support|suporte|customer|cliente|atendimento|service|success|help ?desk)/i, 'support'],
+  [/\b(financ|finanç|accountan|accounting|contabil|bookkeep|billing|faturamento|payroll|folha|cfo|controller)/i, 'finance'],
+  [/\b(market|social|content|conteúdo|brand|marca|seo|community|comunidade)/i, 'marketing'],
+  [/\b(hr\b|rh\b|human resources|recursos humanos|people|pessoas|recruit|recrut|talent|talento)/i, 'people'],
+  // "IT" / "TI" only in capitals: the word "it" in a role line is not a department.
+  [/\b(IT|TI)\b/, 'it'],
+  [/\b(engineer|engenharia|security|segurança|developer|desenvolv|devops|systems|sistemas)/i, 'it'],
+  [/\b(supply|suprimentos|inventory|estoque|shipping|envios|expedição|logistic|logística|quality|qualidade|warehouse|armazém|procure|purchas|compras)/i, 'operations']
 ];
 
 const ROLES = OFFICE_ROLES as Record<string, { role: string }>;

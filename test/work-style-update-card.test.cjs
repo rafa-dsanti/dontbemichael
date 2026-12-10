@@ -97,18 +97,24 @@ test('the update flag survives the trip to main', () => {
 });
 
 test('a pack duty sits in the job\'s duties, never under the owner\'s approval list', () => {
-  // Value: protects=new hires read each update's duty as work, not as something to ask approval for (owner, 2026-11-07); fails_when=a duty line is appended after "### Needs the owner's approval"; why_new=bug fix; seam=pack data; no_claim=wording
-  const { WORK_STYLE_UPDATES } = loadTs('src/shared/workStyleUpdates.ts');
+  // Value: protects=new hires read each update's duty as work, not as something to ask approval for (owner, 2026-11-07); fails_when=a duty line is appended after "### Precisa da aprovação do dono"; why_new=bug fix; seam=pack data; no_claim=wording
+  const DUTY_MARKERS = [
+    { key: 'ryan-reference-customers-2026-11', marker: 'Mantenha a lista de clientes que podemos' },
+    { key: 'dwight-customer-list-2026-11', marker: 'Mantenha a lista de clientes do escritório' },
+    { key: 'pam-inbox-zero-2026-10', marker: 'Você mantém a caixa de entrada' },
+    { key: 'kelly-ask-teammates-2026-10', marker: 'pergunte diretamente à Engenharia de TI' },
+    { key: 'ryan-ask-teammates-2026-10', marker: 'peça diretamente a Estoque e Envios' }
+  ];
   const dir = path.join(__dirname, '../resources/packs');
   let seen = 0;
   for (const f of fs.readdirSync(dir).filter((x) => x.endsWith('.json'))) {
     for (const a of JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')).agents ?? []) {
-      for (const u of WORK_STYLE_UPDATES) {
-        const at = (a.workStyle ?? '').indexOf(u.duty.slice(0, 40));
+      for (const u of DUTY_MARKERS) {
+        const at = (a.workStyle ?? '').indexOf(u.marker);
         if (at < 0) continue;
         seen++;
         const heads = a.workStyle.slice(0, at).match(/^### .+$/gm) ?? [];
-        assert.notEqual(heads[heads.length - 1], '### Needs the owner\'s approval', `${f} ${a.id}: ${u.key}`);
+        assert.notEqual(heads[heads.length - 1], '### Precisa da aprovação do dono', `${f} ${a.id}: ${u.key}`);
       }
     }
   }

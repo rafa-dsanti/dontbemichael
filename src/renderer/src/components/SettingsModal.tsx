@@ -27,6 +27,7 @@ import { cityLine, cleanCompanyProfile, mergeEditedProfile } from '@shared/compa
 import { SetupPanel } from './SetupPanel';
 import { ClaudeSignInSettings } from './ClaudeSignInSettings';
 import { Icon } from './Icon';
+import { LANGUAGES, setLanguage } from '@/i18n';
 
 export interface SettingsModalProps {
   config: HarnessConfig;
@@ -85,7 +86,7 @@ const NAV_SECTION_KEYS: Record<Section, string> = {
 };
 
 export function SettingsModal({ config, onClose, initialSection, place }: SettingsModalProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const dialogRef = useRef<HTMLDivElement | null>(null);
   // Esc and the focus trap (DESIGN.md 7.23). The close it runs is set below,
   // once requestClose exists, so unsaved changes still ask first.
@@ -829,6 +830,33 @@ export function SettingsModal({ config, onClose, initialSection, place }: Settin
                             </PixelButton>
                           </div>
                           )}
+                        </div>
+                      </div>
+
+
+                      {/* Language: app UI language (i18n) */}
+                      <div style={group}>
+                        <h3 style={groupName}>
+                          {t('settings.general.language')}
+                        </h3>
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+                          <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                            <span style={fieldLabel}>{t('settings.general.language')}</span>
+                            <span style={hint}>
+                              {t('settings.general.languageDesc')}
+                            </span>
+                          </div>
+                          <select
+                            value={i18n.language}
+                            onChange={(e) => setLanguage(e.target.value)}
+                            className="cth-input"
+                            style={{ ...fieldInputStyle, width: 200 }}
+                            aria-label={t('settings.general.language')}
+                          >
+                            {LANGUAGES.map((l) => (
+                              <option key={l.code} value={l.code}>{l.label}</option>
+                            ))}
+                          </select>
                         </div>
                       </div>
 

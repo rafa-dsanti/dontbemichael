@@ -94,9 +94,9 @@ test('a solo office: Michael does the work until the first hire, then one line e
 test('Support asks the IT Engineer and IT Security directly, Michael only as the fallback', () => {
   // Value: protects=the SaaS Support Work style names who to ask and when Michael comes in; fails_when=the direct ask or the fallback is lost; why_new=rewritten sentences; seam=none
   const kelly = pack('saas-consulting').agents.find((a) => a.id === 'kelly').workStyle;
-  assert.match(kelly, /ask the IT Engineer directly, with what the customer did, saw and when[^.]*; tell Michael only when the IT Engineer cannot answer or a fix is needed\./);
-  assert.match(kelly, /with IT Security directly before it goes in a reply, because security claims need verifying; tell Michael only when IT Security cannot confirm it\./);
-  assert.match(pack('retail-shop').agents.find((a) => a.id === 'ryan').workStyle, /ask Inventory & Shipping directly for the slow sellers list/);
+  assert.match(kelly, /pergunte diretamente à Engenharia de TI, informando o que o cliente fez, o que viu e quando[^;]*; só acione Michael quando Engenharia de TI não conseguir responder ou for preciso corrigir algo\./);
+  assert.match(kelly, /diretamente com Segurança de TI antes de responder, porque afirmações de segurança exigem verificação; só acione Michael quando Segurança de TI não puder confirmar\./);
+  assert.match(pack('retail-shop').agents.find((a) => a.id === 'ryan').workStyle, /peça diretamente a Estoque e Envios a lista de itens parados/);
 });
 
 test('offices that hired them are offered the new text, and only in the packs that changed', () => {
@@ -112,7 +112,7 @@ test('offices that hired them are offered the new text, and only in the packs th
   assert.deepEqual(offered('saas-consulting', [{ id: 'ryan', goal: 'mine' }]), [['ryan', 'askMe.workStyleWhy.customerLists']]);
   assert.deepEqual(offered('pro-services', [{ id: 'dwight', goal: 'old' }]), [['dwight', 'askMe.workStyleWhy.customerLists']]);
   assert.deepEqual(offered('home-services', [{ id: 'pam', goal: 'old' }]), [['pam', 'askMe.workStyleWhy.sendingSetting']], 'unscoped offers still reach every pack');
-  for (const loc of ['en']) {
+  for (const loc of ['en', 'pt-BR']) {
     assert.ok(JSON.parse(read(`src/renderer/src/i18n/locales/${loc}.json`)).askMe.workStyleWhy.askTeammates, loc);
     assert.ok(JSON.parse(read(`src/renderer/src/i18n/locales/${loc}.json`)).askMe.workStyleWhy.sendingSetting, loc);
     assert.ok(JSON.parse(read(`src/renderer/src/i18n/locales/${loc}.json`)).askMe.workStyleWhy.customerLists, loc);

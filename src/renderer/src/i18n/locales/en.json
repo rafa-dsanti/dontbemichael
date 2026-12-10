@@ -285,6 +285,8 @@
       "keepAwakeDesc": "Blocks display sleep so schedules and terminals keep firing on time. Costs battery, so it's best on AC.",
       "simpleMode": "Explain things simply",
       "simpleModeDesc": "Agents brief you in plain language instead of engineering shorthand.",
+      "language": "Language",
+      "languageDesc": "Choose the language for the app interface. Brazilian Portuguese is the default.",
       "notifications": "Notifications",
       "desktopNotifications": "Desktop notifications",
       "desktopNotificationsDesc": "Desktop alerts from {{godName}} when he needs you, plus the app's own warnings.",

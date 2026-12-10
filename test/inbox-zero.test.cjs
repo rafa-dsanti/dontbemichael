@@ -89,17 +89,18 @@ test('every pack\'s Executive Admin works to inbox zero, and her Work style name
   for (const n of PACKS) {
     const pam = pack(n).agents.find((a) => a.id === 'pam');
     const ws = pam.workStyle;
-    assert.match(ws, /You keep the business inbox at zero: every message that arrives is dealt with and leaves the inbox/, n);
-    for (const outcome of ['Route it:', 'Track it:', 'File it:', 'Clear it:']) assert.ok(ws.includes(outcome), `${n} ${outcome}`);
-    assert.match(ws, /Finish each run with the inbox empty/, n);
-    assert.match(ws, /Delete nothing: archiving keeps every email findable/, n);
-    assert.doesNotMatch(ws, /\bevery (morning|evening|day|hour|\d)|each (morning|evening)|\bhourly\b|\bdaily\b|\b\d{1,2}(:\d{2})? ?(am|pm)\b|\bat \d{1,2}:\d{2}/i, `${n}: frequency belongs to the schedule`);
-    assert.match(pam.summary, /inbox at zero/, n);
-    assert.deepEqual(pam.wontDo, ['Delete any email'], 'how replies leave is the Sending setting, never a fixed rule');
+    assert.match(ws, /Você mantém a caixa de entrada d[ao] (?:empresa|negócio) zerada:/, n);
+    for (const outcome of ['Encaminhe:', 'Acompanhe:', 'Arquive:', 'Limpe:']) assert.ok(ws.includes(outcome), `${n} ${outcome}`);
+    assert.match(ws, /Termine cada (?:rodada|execução) com a caixa de entrada vazia/, n);
+    assert.match(ws, /Não apague nada: arquivar mantém todo email/, n);
+    assert.doesNotMatch(ws, /\btoda (?:manhã|noite|hora)|\bdiariamente\b|\bde hora em hora\b|\b\d{1,2}(:\d{2})? ?(am|pm)\b|\bàs \d{1,2}:\d{2}/i, `${n}: frequency belongs to the schedule`);
+    assert.match(pam.summary, /caixa de entrada zerada/, n);
+    assert.deepEqual(pam.wontDo, ['Apagar qualquer email'], 'how replies leave is the Sending setting, never a fixed rule');
     const jobs = (pack(n).starterMissions || []).filter((j) => j.agentId === 'pam');
-    assert.deepEqual(jobs[0], { agentId: 'pam', title: 'Inbox to zero', schedule: 'every 2h during office hours', focus: 'Bring the inbox to zero: give every new message its outcome, bring back the Waiting items you noted as due today, and tell Michael what is left and why. If you have no email tools yet, stop without messaging anyone.' }, n);
+    assert.deepEqual([jobs[0].agentId, jobs[0].title, jobs[0].schedule], ['pam', 'Caixa de entrada zerada', 'every 2h during office hours'], n);
+    assert.match(jobs[0].focus, /Zere a caixa de entrada.*Aguardando.*Michael.*ferramentas de email, pare sem mandar mensagem/, n);
   }
-  assert.equal(pack('home-services').starterMissions.find((j) => j.title === "Tomorrow's jobs").schedule, '18:00 on office days');
+  assert.equal(pack('home-services').starterMissions.find((j) => j.title === 'Serviços de amanhã').schedule, '18:00 on office days');
 });
 
 test('a starter job\'s timing follows the pack\'s office hours, and a hire gets each job once', () => {
@@ -112,7 +113,7 @@ test('a starter job\'s timing follows the pack\'s office hours, and a hire gets 
   assert.equal(parseStarterSchedule('twice a day', hours), null);
   const jobs = pack('home-services').starterMissions;
   const added = starterMissionsFor(jobs, hours, 'pam', 'pam-2', [], 'god', (i) => `m${i}`);
-  assert.deepEqual(added.map((m) => [m.label, m.to, m.createdBy, !!m.focus]), [['Inbox to zero', 'pam-2', 'owner', true], ["Tomorrow's jobs", 'pam-2', 'owner', true]]);
+  assert.deepEqual(added.map((m) => [m.label, m.to, m.createdBy, !!m.focus]), [['Caixa de entrada zerada', 'pam-2', 'owner', true], ['Serviços de amanhã', 'pam-2', 'owner', true]]);
   assert.deepEqual(starterMissionsFor(jobs, hours, 'pam', 'pam-2', added, 'god', (i) => `x${i}`), [], 'once');
   assert.match(read('src/renderer/src/components/AddAgentModal.tsx'), /void seedStarterJobs\(sourceCard, id\);/);
   assert.match(read('src/renderer/src/hooks/useHive.ts'), /if \(cardPack\) \{\n      if \(!\(await seedStarterJobs\(`\$\{cardPack\.businessType\}\/\$\{id\}`, id\)\)\) \{/);
@@ -129,20 +130,20 @@ test('a second hire into a teammate\'s job gets the jobs that teammate already r
   assert.equal(copy.sourceCard, 'home-services/pam', 'a copy of Pam\'s job seeds from her card');
 
   const erin = starterMissionsFor(jobs, hours, 'pam', 'erin-1', pamJobs, 'god', (i) => `e${i}`);
-  assert.deepEqual(erin.map((m) => [m.label, m.to, m.enabled, !!m.focus]), [['Inbox to zero', 'erin-1', false, true], ["Tomorrow's jobs", 'erin-1', false, true]]);
+  assert.deepEqual(erin.map((m) => [m.label, m.to, m.enabled, !!m.focus]), [['Caixa de entrada zerada', 'erin-1', false, true], ['Serviços de amanhã', 'erin-1', false, true]]);
   assert.deepEqual(erin[0].times, pamJobs[0].times, 'kept with its times, for the owner to turn on');
 
   // The owner turned Pam's evening list off: Erin's comes on, inbox zero stays off.
-  const listOff = pamJobs.map((m) => (m.label === "Tomorrow's jobs" ? { ...m, enabled: false } : m));
-  assert.deepEqual(starterMissionsFor(jobs, hours, 'pam', 'erin-1', listOff, 'god', (i) => `e${i}`).map((m) => [m.label, m.enabled]), [['Inbox to zero', false], ["Tomorrow's jobs", true]]);
+  const listOff = pamJobs.map((m) => (m.label === 'Serviços de amanhã' ? { ...m, enabled: false } : m));
+  assert.deepEqual(starterMissionsFor(jobs, hours, 'pam', 'erin-1', listOff, 'god', (i) => `e${i}`).map((m) => [m.label, m.enabled]), [['Caixa de entrada zerada', false], ['Serviços de amanhã', true]]);
 
   // Pam closed: her jobs are paused, so whoever is hired in her place runs them.
   const closed = pauseMissionsOf(pamJobs, 'pam', 'god').missions;
   assert.deepEqual(starterMissionsFor(jobs, hours, 'pam', 'erin-1', closed, 'god', (i) => `e${i}`).map((m) => m.enabled), [true, true]);
 
   // Only the same job counts, by name as the once check reads it; another teammate's other job doesn't.
-  const oscar = [{ id: 'o1', label: ' INBOX to zero ', to: 'oscar', intervalMs: 0, body: '', enabled: true }, { id: 'o2', label: 'Weekly money summary', to: 'oscar', intervalMs: 0, body: '', enabled: true }];
-  assert.deepEqual(starterMissionsFor(jobs, hours, 'pam', 'erin-1', oscar, 'god', (i) => `e${i}`).map((m) => [m.label, m.enabled]), [['Inbox to zero', false], ["Tomorrow's jobs", true]]);
+  const oscar = [{ id: 'o1', label: ' CAIXA de entrada zerada ', to: 'oscar', intervalMs: 0, body: '', enabled: true }, { id: 'o2', label: 'Resumo financeiro semanal', to: 'oscar', intervalMs: 0, body: '', enabled: true }];
+  assert.deepEqual(starterMissionsFor(jobs, hours, 'pam', 'erin-1', oscar, 'god', (i) => `e${i}`).map((m) => [m.label, m.enabled]), [['Caixa de entrada zerada', false], ['Serviços de amanhã', true]]);
   assert.deepEqual(starterMissionsFor(jobs, hours, 'pam', 'pam', oscar.slice(1), 'god', (i) => `p${i}`).map((m) => m.enabled), [true, true], 'a first hire runs its jobs');
 });
 
@@ -159,8 +160,8 @@ test('offices that already hired her are offered the new text once, never given 
   ];
   const offers = workStyleOffers(agents, cards, 'saas-consulting', { name: 'Sunrise Bakery' }, {});
   assert.deepEqual(offers.map((o) => o.agentId), ['pam', 'pam-2']);
-  assert.match(offers[0].goal, /at Sunrise Bakery\./);
-  assert.match(offers[0].description, /^Executive Admin: Runs the business inbox to zero/);
+  assert.match(offers[0].goal, /em Sunrise Bakery\./);
+  assert.match(offers[0].description, /^Administração Executiva: Mantém a caixa de entrada da empresa zerada/);
   assert.deepEqual(workStyleOffers(agents, cards, 'saas-consulting', { name: 'Sunrise Bakery' }, { [decisionId(offers[0].key, 'pam')]: 'keep' }).map((o) => o.agentId), ['pam-2'], 'decided once');
   assert.deepEqual(workStyleOffers([{ id: 'pam', goal: offers[0].goal }], cards, 'saas-consulting', { name: 'Sunrise Bakery' }, {}), [], 'already current');
   assert.match(read('src/renderer/src/components/AskMeTab.tsx'), /<WorkStyleUpdateCards offers=\{offers\} look=\{memberLook\} hiddenIds=\{hiddenOf\('offer:'\)\} fold=\{foldFor\('offer:'\)\} \/>/);
@@ -181,11 +182,11 @@ test('someone hired from the card under another name is never offered the card c
   const def = pack('saas-consulting').agents.find((a) => a.id === 'pam');
   const cards = new Map([['saas-consulting/pam', def]]);
   const [offer] = workStyleOffers([{ id: 'erin-x', name: 'Erin', goal: 'old', sourceCard: 'saas-consulting/pam' }], cards, 'saas-consulting', { name: 'Sunrise Bakery' }, {});
-  assert.match(offer.description, /^Executive Admin: Runs the business inbox to zero/);
+  assert.match(offer.description, /^Administração Executiva: Mantém a caixa de entrada da empresa zerada/);
   assert.doesNotMatch(offer.description + offer.goal, /\b(Pam|Erin)\b/);
   const older = { ...def, routing: 'Pam sorts the inbox.' };
   const [swapped] = workStyleOffers([{ id: 'erin-x', name: 'Erin', goal: 'old', sourceCard: 'saas-consulting/pam' }], new Map([['saas-consulting/pam', older]]), 'saas-consulting', {}, {});
-  assert.equal(swapped.description, 'Executive Admin: Erin sorts the inbox.', 'a name an older card carries is swapped, as hiring does');
+  assert.equal(swapped.description, 'Administração Executiva: Erin sorts the inbox.', 'a name an older card carries is swapped, as hiring does');
 });
 
 test('organize cleans its ids and label, and fails plainly when it cannot move mail', async () => {

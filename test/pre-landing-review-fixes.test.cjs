@@ -103,7 +103,7 @@ test('taking the new job description keeps the hire binding lines Michael routes
   const def = pack.agents.find((a) => a.id === 'pam');
   const cards = new Map([['saas-consulting/pam', def]]);
   const [offer] = workStyleOffers([{ id: 'erin', name: 'Erin', goal: 'old', sourceCard: 'saas-consulting/pam', description: 'Executive Admin: Sorts mail. Only the owner@ inbox. Not for the support@ inbox; that goes to Kelly.' }], cards, 'saas-consulting', {}, {});
-  assert.match(offer.description, /^Executive Admin: Runs the business inbox to zero/);
+  assert.match(offer.description, /^Administração Executiva: Mantém a caixa de entrada da empresa zerada/);
   assert.match(offer.description, /Only the owner@ inbox\./);
   assert.match(offer.description, /Not for the support@ inbox; that goes to Kelly\./);
 });

@@ -73,7 +73,7 @@ test('the restaurant pack tunes Oscar for the industry rather than inheriting th
   const merged = mergeWithCore(restaurant, core);
   const oscar = merged.agents.filter((a) => a.id === 'oscar');
   assert.equal(oscar.length, 1, 'exactly one Oscar survives the merge');
-  assert.match(oscar[0].summary, /food cost/, 'the restaurant version is the one that survives');
+  assert.match(oscar[0].summary, /custo de alimentos/, 'the restaurant version is the one that survives');
 });
 
 test('the restaurant pack ships the full starter cast', () => {

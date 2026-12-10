@@ -20,7 +20,7 @@ test('Settings sets no note or error from English written in the code', () => {
 });
 
 test('the notes are in each language', () => {
-  for (const locale of ['en']) {
+  for (const locale of ['en', 'pt-BR']) {
     const s = JSON.parse(read(`src/renderer/src/i18n/locales/${locale}.json`)).settings;
     assert.ok(s.changeHome.couldNotChange, `${locale} settings.changeHome.couldNotChange`);
   }
